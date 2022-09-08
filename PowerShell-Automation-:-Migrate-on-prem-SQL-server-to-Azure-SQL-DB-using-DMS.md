@@ -9,7 +9,8 @@ Create a migration Project
 `New-AzDataMigrationProject -Name $ProjectName -Location $location -ResourceGroupName $resourcegroupname -ServiceName $serviceName -SourceType SQL -TargetType SQLDB -SourceConnection $sourceConnInfo -TargetConnection $targetConnInfo -DatabaseInfo $dbList`
 
 Create the table map automatically and database selection.
-` #create table map
+` 
+#create table map
 $tableMap = New-Object 'system.collections.generic.dictionary[string,string]'
 
 $tableList = [System.Collections.ArrayList]@()
