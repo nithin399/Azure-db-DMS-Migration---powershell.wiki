@@ -1,14 +1,18 @@
-Create source and target connection info select authentication based on requirement
+Create source and target connection info select authentication based on requirement 
+
 `$sourceConnInfo = New-AzDataMigrationConnectionInfo -ServerType SQL -DataSource $Sourceserver -AuthType SqlAuthentication -TrustServerCertificate:$true
 $targetConnInfo = New-AzDataMigrationConnectionInfo -ServerType SQL -DataSource $servername -AuthType SqlAuthentication -TrustServerCertificate:$true`
 
 Give Database names as parameter
+
 `$databasename = @("Database1","Database2","Database3")`
 
 Create a migration Project
+
 `New-AzDataMigrationProject -Name $ProjectName -Location $location -ResourceGroupName $resourcegroupname -ServiceName $serviceName -SourceType SQL -TargetType SQLDB -SourceConnection $sourceConnInfo -TargetConnection $targetConnInfo -DatabaseInfo $dbList`
 
 Create the table map automatically and database selection.
+
 `$tableMap = New-Object system.collections.generic.dictionary[string,string]
 $tableList = [System.Collections.ArrayList]@()
 $dbSelectedList = [System.Collections.ArrayList]@() 
