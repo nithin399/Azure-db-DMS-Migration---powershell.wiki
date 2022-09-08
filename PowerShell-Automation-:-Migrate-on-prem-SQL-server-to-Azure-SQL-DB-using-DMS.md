@@ -28,7 +28,7 @@ $tableMap.Add($tableList.ItemArray[$j],$tableList.ItemArray[$j])
 $selectedDb = New-AzDataMigrationSelectedDB -MigrateSqlServerSqlDb -Name $databasename[$i] -TargetDatabaseName $databasename[$i] -TableMap $tableMap
 $dbSelectedList.Add($selectedDb)
 }
-#run a task
+
 $MyTask = New-AzDataMigrationTask -Name "MyDMSTask" -ResourceGroupName $resourcegroupname -ServiceName $service.Name -ProjectName $project.Name -TaskType MigrateSqlServerSqlDb -SourceCred $sourceCred -TargetCred $targetCred -SourceConnection $sourceConnInfo -TargetConnection $targetConnInfo -SelectedDatabase $selectedDb
 `
 
