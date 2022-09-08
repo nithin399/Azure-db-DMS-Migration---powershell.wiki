@@ -9,28 +9,18 @@ Create a migration Project
 `New-AzDataMigrationProject -Name $ProjectName -Location $location -ResourceGroupName $resourcegroupname -ServiceName $serviceName -SourceType SQL -TargetType SQLDB -SourceConnection $sourceConnInfo -TargetConnection $targetConnInfo -DatabaseInfo $dbList`
 
 Create the table map automatically and database selection.
-`
-$tableMap = New-Object system.collections.generic.dictionary[string,string]
-
+`$tableMap = New-Object system.collections.generic.dictionary[string,string]
 $tableList = [System.Collections.ArrayList]@()
-
 $dbSelectedList = [System.Collections.ArrayList]@() 
-
 For ($i=0; $i -lt $databasename.Length; $i++) {
-
 $tableList=Invoke-Sqlcmd -ServerInstance $Sourceserver -Database $databasename[$i] -Query $selectdata
-
 For ($j=0; $j -lt $tableList.Length; $j++) {
-
 $tableMap.Add($tableList.ItemArray[$j],$tableList.ItemArray[$j])
-
 }
 $selectedDb = New-AzDataMigrationSelectedDB -MigrateSqlServerSqlDb -Name $databasename[$i] -TargetDatabaseName $databasename[$i] -TableMap $tableMap
 $dbSelectedList.Add($selectedDb)
 }
-
-$MyTask = New-AzDataMigrationTask -Name "MyDMSTask" -ResourceGroupName $resourcegroupname -ServiceName $service.Name -ProjectName $project.Name -TaskType MigrateSqlServerSqlDb -SourceCred $sourceCred -TargetCred $targetCred -SourceConnection $sourceConnInfo -TargetConnection $targetConnInfo -SelectedDatabase $selectedDb
-`
+$MyTask = New-AzDataMigrationTask -Name "MyDMSTask" -ResourceGroupName $resourcegroupname -ServiceName $service.Name -ProjectName $project.Name -TaskType MigrateSqlServerSqlDb -SourceCred $sourceCred -TargetCred $targetCred -SourceConnection $sourceConnInfo -TargetConnection $targetConnInfo -SelectedDatabase $selectedDb`
 
 Monitor the run
 
