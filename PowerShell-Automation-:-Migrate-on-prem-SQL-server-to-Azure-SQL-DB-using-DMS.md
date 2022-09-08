@@ -10,7 +10,6 @@ Create a migration Project
 
 Create the table map automatically and database selection.
 ` 
-#create table map
 $tableMap = New-Object 'system.collections.generic.dictionary[string,string]'
 
 $tableList = [System.Collections.ArrayList]@()
