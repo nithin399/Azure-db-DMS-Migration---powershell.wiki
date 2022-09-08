@@ -1,7 +1,42 @@
-Migrate on prem SQL server to Azure SQL DB using DMS. First we need to create the DMS service in Azure if exists please ignore below step.
+Create source and target connection info select authentication based on requirement
+`$sourceConnInfo = New-AzDataMigrationConnectionInfo -ServerType SQL -DataSource $Sourceserver -AuthType SqlAuthentication -TrustServerCertificate:$true
+$targetConnInfo = New-AzDataMigrationConnectionInfo -ServerType SQL -DataSource $servername -AuthType SqlAuthentication -TrustServerCertificate:$true`
 
-The New-AzDataMigrationService cmdlet creates a new instance of the Azure Database Migration Service. This cmdlet takes in name of existing Azure Resource Group, the unique name for the new instance of the Azure Database Migration Service to be created, the region in which the instance is provisioned, the name of the DMS Worker SKU, and the name of the Azure Virtual Subnet on which the service is to reside. There is no parameter for subscription name, because it is expected for the user to specify the default subscription of the Azure login session or execute Get-AzSubscription -SubscriptionName "MySubscription" | Select-AzSubscription to select another subscription.
+Give Database names as parameter
+`$databasename = @("Database1","Database2","Database3")`
+
+Create a migration Project
+`New-AzDataMigrationProject -Name $ProjectName -Location $location -ResourceGroupName $resourcegroupname -ServiceName $serviceName -SourceType SQL -TargetType SQLDB -SourceConnection $sourceConnInfo -TargetConnection $targetConnInfo -DatabaseInfo $dbList`
+
+Create the table map automatically and database selection.
+` #create table map
+$tableMap = New-Object 'system.collections.generic.dictionary[string,string]'
+
+$tableList = [System.Collections.ArrayList]@()
+
+$dbSelectedList = [System.Collections.ArrayList]@()
+For ($i=0; $i -lt $databasename.Length; $i++) {
+
+$tableList=Invoke-Sqlcmd -ServerInstance $Sourceserver -Database $databasename[$i] -Query $selectdata
+
+For ($j=0; $j -lt $tableList.Length; $j++) {
+
+$tableMap.Add($tableList.ItemArray[$j],$tableList.ItemArray[$j])
+
+}
+$selectedDb = New-AzDataMigrationSelectedDB -MigrateSqlServerSqlDb -Name $databasename[$i] -TargetDatabaseName $databasename[$i] -TableMap $tableMap
+$dbSelectedList.Add($selectedDb)
+}
+#run a task
+$MyTask = New-AzDataMigrationTask -Name "MyDMSTask" -ResourceGroupName $resourcegroupname -ServiceName $service.Name -ProjectName $project.Name -TaskType MigrateSqlServerSqlDb -SourceCred $sourceCred -TargetCred $targetCred -SourceConnection $sourceConnInfo -TargetConnection $targetConnInfo -SelectedDatabase $selectedDb
+`
+
+Monitor the run
+
+` $mytask =get-azurermdmstask -Name $migTask.Name -ServiceName $serviceName -ProjectName $projectName -ResourceGroupName $resourcegroupname
+ if (($mytask.ProjectTask.Properties.State -eq "Running") -or ($mytask.ProjectTask.Properties.State -eq "Queued")) {
+ Start-Sleep -s 15
+ }`
 
 
-`New-AzDataMigrationService -ResourceGroupName myResourceGroup -Name TestService -Location "Central US" -Sku Basic_2vCores -VirtualSubnetId $virtualSubNetId`
 
