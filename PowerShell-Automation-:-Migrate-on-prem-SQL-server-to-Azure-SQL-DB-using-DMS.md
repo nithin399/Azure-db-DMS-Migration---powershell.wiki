@@ -14,7 +14,8 @@ $tableMap = New-Object 'system.collections.generic.dictionary[string,string]'
 
 $tableList = [System.Collections.ArrayList]@()
 
-$dbSelectedList = [System.Collections.ArrayList]@()
+$dbSelectedList = [System.Collections.ArrayList]@() `
+`
 For ($i=0; $i -lt $databasename.Length; $i++) {
 
 $tableList=Invoke-Sqlcmd -ServerInstance $Sourceserver -Database $databasename[$i] -Query $selectdata
